@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Personal - MVC</title>
+    <style>
+        :root {
+            --morado-oscuro: #4C1D95;
+            --morado-principal: #6D28D9;
+            --morado-medio: #8B5CF6;
+            --lila-suave: #EDE9FE;
+            --lila-borde: #DDD6FE;
+            --fondo: #F5F3FF;
+            --texto: #1F2937;
+            --blanco: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--fondo);
+            color: var(--texto);
+            padding-bottom: 40px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--morado-oscuro), var(--morado-principal));
+            color: var(--blanco);
+            padding: 24px 40px;
+            box-shadow: 0 4px 12px rgba(76, 29, 149, 0.2);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            color: var(--lila-suave);
+            margin-top: 4px;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: var(--blanco);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(109, 40, 217, 0.08);
+            border: 1px solid var(--lila-borde);
+            margin-bottom: 28px;
+        }
+
+        .card h2 {
+            color: var(--morado-oscuro);
+            font-size: 1.2rem;
+            margin-bottom: 18px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--lila-suave);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--morado-oscuro);
+            margin-bottom: 6px;
+        }
+
+        input, select {
+            padding: 10px 12px;
+            border: 1px solid var(--lila-borde);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background-color: #FAFAFF;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--morado-medio);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+
+        .form-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: var(--morado-principal);
+            color: var(--blanco);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--morado-oscuro);
+        }
+
+        .btn-secondary {
+            background-color: var(--lila-suave);
+            color: var(--morado-oscuro);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--lila-borde);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        thead {
+            background-color: var(--morado-principal);
+            color: var(--blanco);
+        }
+
+        th, td {
+            padding: 12px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--lila-suave);
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background-color: var(--fondo);
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background-color: var(--lila-suave);
+            color: var(--morado-oscuro);
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-edit {
+            background-color: var(--morado-medio);
+            color: var(--blanco);
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .btn-delete {
+            background-color: #DC2626;
+            color: var(--blanco);
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Sistema de Gestión de Personal (MVC)</h1>
+    
+    </header>
+
+    <div class="container">
+        <!-- Formulario Crear / Editar -->
+        <div class="card">
+            <h2><%= editando ? 'Editar Registro de Personal' : 'Registrar Nuevo Personal' %></h2>
+            <form action="<%= editando ? '/actualizar/' + editando.id : '/guardar' %>" method="POST">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="nombres">Nombres</label>
+                        <input type="text" id="nombres" name="nombres" required placeholder="Ej: Valeria"
+                            value="<%= editando ? editando.nombres : '' %>">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="apellidos">Apellidos</label>
+                        <input type="text" id="apellidos" name="apellidos" required placeholder="Ej: Quintero Mora"
+                            value="<%= editando ? editando.apellidos : '' %>">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ciudad">Ciudad</label>
+                        <input type="text" id="ciudad" name="ciudad" required placeholder="Ej: Quito"
+                            value="<%= editando ? editando.ciudad : '' %>">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="telefono">Teléfono</label>
+                        <input type="text" id="telefono" name="telefono" required placeholder="Ej: 0964821930"
+                            value="<%= editando ? editando.telefono : '' %>">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sexo">Sexo</label>
+                        <select id="sexo" name="sexo" required>
+                            <option value="">Seleccione...</option>
+                            <option value="Masculino" <%= editando && editando.sexo === 'Masculino' ? 'selected' : '' %>>Masculino</option>
+                            <option value="Femenino" <%= editando && editando.sexo === 'Femenino' ? 'selected' : '' %>>Femenino</option>
+                            <option value="Otro" <%= editando && editando.sexo === 'Otro' ? 'selected' : '' %>>Otro</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required placeholder="ejemplo@correo.ec"
+                            value="<%= editando ? editando.email : '' %>">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fechanac">Fecha de Nacimiento</label>
+                        <input type="date" id="fechanac" name="fechanac" required
+                            value="<%= editando ? new Date(editando.fechanac).toISOString().split('T')[0] : '' %>">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="salario">Salario ($)</label>
+                        <input type="number" step="0.01" id="salario" name="salario" required placeholder="Ej: 1650.00"
+                            value="<%= editando ? editando.salario : '' %>">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profesion">Profesión</label>
+                        <input type="text" id="profesion" name="profesion" required placeholder="Ej: Arquitecta de Software"
+                            value="<%= editando ? editando.profesion : '' %>">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <%= editando ? 'Actualizar Datos' : 'Guardar Registro' %>
+                    </button>
+                    <% if (editando) { %>
+                        <a href="/" class="btn btn-secondary">Cancelar</a>
+                    <% } %>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tabla de Datos -->
+        <div class="card">
+            <h2>Listado de Personal</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombres</th>
+                            <th>Apellidos</th>
+                            <th>Ciudad</th>
+                            <th>Teléfono</th>
+                            <th>Sexo</th>
+                            <th>Email</th>
+                            <th>Fecha Nac.</th>
+                            <th>Salario</th>
+                            <th>Profesión</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (personal.length === 0) { %>
+                            <tr>
+                                <td colspan="11" style="text-align: center; color: #6B7280;">No hay registros todavía.</td>
+                            </tr>
+                        <% } %>
+                        <% personal.forEach(p => { %>
+                            <tr>
+                                <td><%= p.id %></td>
+                                <td><%= p.nombres %></td>
+                                <td><%= p.apellidos %></td>
+                                <td><%= p.ciudad %></td>
+                                <td><%= p.telefono %></td>
+                                <td><span class="badge"><%= p.sexo %></span></td>
+                                <td><%= p.email %></td>
+                                <td><%= new Date(p.fechanac).toISOString().split('T')[0] %></td>
+                                <td>$<%= Number(p.salario).toFixed(2) %></td>
+                                <td><%= p.profesion %></td>
+                                <td>
+                                    <div class="actions">
+                                        <a href="/editar/<%= p.id %>" class="btn btn-edit">Editar</a>
+                                        <a href="/eliminar/<%= p.id %>" class="btn btn-delete"
+                                        onclick="return confirm('¿Seguro que deseas eliminar este registro?');">Eliminar</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
